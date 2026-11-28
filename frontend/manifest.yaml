@@ -1,0 +1,86 @@
+
+
+---
+apiVersion: apps/v1 
+kind: Deployment 
+metadata: 
+  name: frontend 
+  namespace: roboshop 
+  # This is Deployment labels
+  labels: 
+    component: frontend 
+    project: roboshop 
+    tier: app 
+spec: 
+  replicas: 1 
+  selector:  
+  # these are pod labels that replicase set creates pod replicas, these should match pod labels
+    matchLabels: 
+      component: frontend 
+      project: roboshop 
+      tier: app 
+  # This is the pod definition    
+  template:  
+    metadata: 
+      labels: 
+        component: frontend 
+        project: roboshop 
+        tier: app 
+    spec: 
+      containers: 
+      - name: frontend 
+        image: khizar111/frontend:v1  
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            cpu: "100m"
+            memory: "256Mi"
+        
+
+--- 
+# This is the clusterIP service resource for frontend pod 
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: frontend 
+  namespace: roboshop 
+  labels: 
+    component: frontend 
+    project: roboshop 
+    tier: app 
+spec: 
+  type: LoadBalancer
+  selector:
+    component: frontend 
+    project: roboshop 
+    tier: app 
+  ports: 
+  - protocol: TCP 
+    port: 80 #service port
+    targetPort: 80  # container port
+
+--- 
+apiVersion: autoscaling/v2 
+kind: HorizontalPodAutoscaler 
+metadata: 
+  name: frontend
+  namespace: roboshop 
+spec: 
+  scaleTargetRef:
+    apiVersion: apps/v1 
+    kind: Deployment 
+    name: frontend
+  minReplicas: 1
+  maxReplicas: 10 
+  metrics: 
+  - type: Resource
+    resource: 
+      name: cpu 
+      target: 
+        type: Utilization 
+        averageUtilization: 10   
+
+
+

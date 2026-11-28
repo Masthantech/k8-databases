@@ -1,0 +1,84 @@
+#This is headless service for pods to communicate internally
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: redis-headless 
+  namespace: roboshop
+  labels: 
+    component: redis 
+    project: roboshop 
+    tier: database 
+spec: 
+  clusterIP: None
+  selector: 
+    component: redis 
+    project: roboshop 
+    tier: database 
+  ports: 
+  - protocol: TCP 
+    port: 6379 # service port
+    targetPort: 6379 # container port 
+
+---
+# This is noraml clusterIP service for pods to communicate with app tier pods       
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: redis
+  namespace: roboshop
+  labels: 
+    component: redis 
+    project: roboshop 
+    tier: database 
+spec: 
+  selector: 
+    component: redis 
+    project: roboshop 
+    tier: database 
+  ports: 
+  - protocol: TCP 
+    port: 6379 # service port
+    targetPort: 6379 # container port 
+---
+#This is statefulset 
+apiVersion: apps/v1 
+kind: StatefulSet 
+metadata: 
+  name: redis
+  namespace: roboshop
+  labels: 
+    component: redis 
+    project: roboshop 
+    tier: database 
+spec: 
+  selector: 
+    matchLabels: 
+      component: redis 
+      project: roboshop 
+      tier: database 
+  replicas: 2    
+  serviceName: "redis-headless"  # This should be headless service 
+  template: 
+    metadata: 
+      labels: 
+        component: redis 
+        project: roboshop 
+        tier: database 
+    spec: 
+      containers: 
+      - name: redis 
+        image: redis:7
+        volumeMounts: 
+        - name: redis-data 
+          mountPath: /data
+  volumeClaimTemplate: 
+  - metadata: 
+      name: redis-data 
+    spec:   
+      accessModes: ["ReadWriteOnce"]     
+      storageClassName: "roboshop-ebs"
+      resources:
+        requests: 
+          storage: 2Gi       
+
+

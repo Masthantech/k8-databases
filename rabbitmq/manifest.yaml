@@ -1,0 +1,101 @@
+# Thsi is secret for user creds
+apiVersion: v1 
+kind: Secret 
+metadata: 
+  name: rabbitmq
+  labels: 
+    component: rabbitmq 
+    project: roboshop 
+    tier: database 
+type: Opaque
+data: 
+  MYSQL_ROOT_PASSWORD: "Um9ib1Nob3BAMQ==" 
+
+---
+#This is headless service for pods to communicate internally
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: rabbitmq-headless 
+  namespace: roboshop
+  labels: 
+    component: rabbitmq 
+    project: roboshop 
+    tier: database 
+spec: 
+  clusterIP: None
+  selector: 
+    component: rabbitmq 
+    project: roboshop 
+    tier: database 
+  ports: 
+  - protocol: TCP 
+    port: 5672 # service port
+    targetPort: 5672 # container port 
+
+---
+# This is noraml clusterIP service for pods to communicate with app tier pods       
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: rabbitmq
+  namespace: roboshop
+  labels: 
+    component: rabbitmq 
+    project: roboshop 
+    tier: database 
+spec: 
+  selector: 
+    component: rabbitmq 
+    project: roboshop 
+    tier: database 
+  ports: 
+  - protocol: TCP 
+    port: 5672 # service port
+    targetPort: 5672 # container port 
+---
+#This is statefulset 
+apiVersion: apps/v1 
+kind: StatefulSet 
+metadata: 
+  name: rabbitmq
+  namespace: roboshop
+  labels: 
+    component: rabbitmq 
+    project: roboshop 
+    tier: database 
+spec: 
+  selector: 
+    matchLabels: 
+      component: rabbitmq 
+      project: roboshop 
+      tier: database 
+  replicas: 2    
+  serviceName: "rabbitmq-headless"  # This should be headless service 
+  template: 
+    metadata: 
+      labels: 
+        component: rabbitmq 
+        project: roboshop 
+        tier: database 
+    spec: 
+      containers: 
+      - name: rabbitmq 
+        image: rabbitmq:3
+        envFrom:
+        - secretRef:
+            name: rabbitmq
+        volumeMounts: 
+        - name: rabbitmq-data 
+          mountPath: /data
+  volumeClaimTemplate: 
+  - metadata: 
+      name: rabbitmq-data 
+    spec:   
+      accessModes: ["ReadWriteOnce"]     
+      storageClassName: "roboshop-ebs"
+      resources:
+        requests: 
+          storage: 2Gi       
+
+

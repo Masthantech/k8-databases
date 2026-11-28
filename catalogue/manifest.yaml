@@ -1,0 +1,74 @@
+#This is config map for env varibales
+apiVersion: v1 
+kind: ConfigMap 
+metadata: 
+  name: catalogue 
+  namespace: roboshop
+  labels: 
+    component: catalogue 
+    project: roboshop 
+    tier: app 
+data: 
+  MONGO: "true" 
+  MONGO_URL: "mongodb://mongodb:27017/catalogue" 
+
+--- 
+#This is clusterIP service for catalogue 
+apiVersion: v1 
+kind: Service 
+metadata: 
+  namespace: roboshop
+  name: catalogue 
+  labels: 
+    component: catalogue 
+    project: roboshop 
+    tier: app 
+spec: 
+  selector: 
+    component: catalogue 
+    project: roboshop 
+    tier: app 
+  ports: 
+  - protocol: TCP 
+    port: 8080 #service port
+    targetPort: 8080 # target port 
+
+--- 
+#This is deployment resorce 
+apiVersion: apps/v1 
+kind: Deployment
+metadata: 
+  namespace: roboshop
+  name: catalogue 
+  labels: 
+    component: catalogue 
+    project: roboshop 
+    tier: app 
+spec: 
+  replicas: 1
+  selector: 
+    matchLabels: 
+      component: catalogue 
+      project: roboshop 
+      tier: app  
+  template: 
+    metadata: 
+      labels: 
+        component: catalogue 
+        project: roboshop 
+        tier: app 
+    spec: 
+      containers: 
+      - name: catalogue 
+        image: khizar111/catalogue:v1 
+        envFrom: 
+        - configMapRef:
+            name: catalogue 
+                
+
+
+
+
+
+
+

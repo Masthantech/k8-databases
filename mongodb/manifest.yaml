@@ -1,0 +1,84 @@
+#This is headless service for pods to communicate internally
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: mongodb-headless 
+  namespace: roboshop
+  labels: 
+    component: mongodb 
+    project: roboshop 
+    tier: database 
+spec: 
+  clusterIP: None
+  selector: 
+    component: mongodb 
+    project: roboshop 
+    tier: database 
+  ports: 
+  - protocol: TCP 
+    port: 27017 # service port
+    targetPort: 27017 # container port 
+
+---
+# This is noraml clusterIP service for pods to communicate with app tier pods       
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: mongodb
+  namespace: roboshop
+  labels: 
+    component: mongodb 
+    project: roboshop 
+    tier: database 
+spec: 
+  selector: 
+    component: mongodb 
+    project: roboshop 
+    tier: database 
+  ports: 
+  - protocol: TCP 
+    port: 27017 # service port
+    targetPort: 27017 # container port 
+---
+#This is statefulset 
+apiVersion: apps/v1 
+kind: StatefulSet 
+metadata: 
+  name: mongodb
+  namespace: roboshop
+  labels: 
+    component: mongodb 
+    project: roboshop 
+    tier: database 
+spec: 
+  selector: 
+    matchLabels: 
+      component: mongodb 
+      project: roboshop 
+      tier: database 
+  replicas: 2    
+  serviceName: "mongodb-headless"  # This should be headless service 
+  template: 
+    metadata: 
+      labels: 
+        component: mongodb 
+        project: roboshop 
+        tier: database 
+    spec: 
+      containers: 
+      - name: mongodb 
+        image: khizar111/mongodb:v1 
+        volumeMounts: 
+        - name: mongodb-data 
+          mountPath: /data/db 
+  volumeClaimTemplate: 
+  - metadata: 
+      name: mongodb-data 
+    spec:   
+      accessModes: ["ReadWriteOnce"]     
+      storageClassName: "roboshop-ebs"
+      resources:
+        requests: 
+          storage: 2Gi       
+
+

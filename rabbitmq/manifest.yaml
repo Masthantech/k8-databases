@@ -6,7 +6,7 @@ metadata:
   labels: 
     component: rabbitmq
     project: roboshop 
-    tier: app 
+    tier: database
 type: Opaque    
 data: 
   RABBITMQ_DEFAULT_USER: "cm9ib3Nob3A=" 

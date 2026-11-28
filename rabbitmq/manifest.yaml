@@ -1,16 +1,16 @@
-# Thsi is secret for user creds
 apiVersion: v1 
 kind: Secret 
 metadata: 
   name: rabbitmq
+  namespace: roboshop
   labels: 
-    component: rabbitmq 
+    component: rabbitmq
     project: roboshop 
-    tier: database 
-type: Opaque
+    tier: app 
+type: Opaque    
 data: 
-  MYSQL_ROOT_PASSWORD: "Um9ib1Nob3BAMQ==" 
-
+  RABBITMQ_DEFAULT_USER: "cm9ib3Nob3A=" 
+  RABBITMQ_DEFAULT_PASS: "cm9ib3Nob3AxMjM="
 ---
 #This is headless service for pods to communicate internally
 apiVersion: v1 

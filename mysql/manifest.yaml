@@ -87,8 +87,8 @@ spec:
             name: mysql
         volumeMounts: 
         - name: mysql-data 
-          mountPath: /data
-  volumeClaimTemplate: 
+          mountPath: /var/lib/mysql
+  volumeClaimTemplates: 
   - metadata: 
       name: mysql-data 
     spec:   

@@ -87,8 +87,8 @@ spec:
             name: rabbitmq
         volumeMounts: 
         - name: rabbitmq-data 
-          mountPath: /data
-  volumeClaimTemplate: 
+          mountPath: /var/lib/rabbitmq
+  volumeClaimTemplates: 
   - metadata: 
       name: rabbitmq-data 
     spec:   

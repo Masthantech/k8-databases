@@ -71,7 +71,7 @@ spec:
         volumeMounts: 
         - name: redis-data 
           mountPath: /data
-  volumeClaimTemplate: 
+  volumeClaimTemplates: 
   - metadata: 
       name: redis-data 
     spec:   
